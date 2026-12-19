@@ -606,9 +606,14 @@ void AreaAura::Update(uint32 diff)
                                 {
                                     if (caster->IsWithinDistInMap(Target, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
                                         targets.push_back(Target);
-                                    Pet* pet = Target->GetPet();
-                                    if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
-                                        targets.push_back(pet);
+                                    // Group members can be on a different map, which is updated by another thread.
+                                    // Never touch their pet store from here (Unit::GetPet reads the other map's object store).
+                                    if (Target->IsInWorld() && Target->GetMap() == caster->GetMap())
+                                    {
+                                        Pet* pet = Target->GetPet();
+                                        if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius, true, GetSpellProto()->HasAttribute(SPELL_ATTR_EX6_IGNORE_PHASE_SHIFT)))
+                                            targets.push_back(pet);
+                                    }
                                 }
                             }
                             break;
@@ -656,9 +661,14 @@ void AreaAura::Update(uint32 diff)
                             {
                                 if (caster->IsWithinDistInMap(Target, m_radius))
                                     targets.push_back(Target);
-                                Pet* pet = Target->GetPet();
-                                if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius))
-                                    targets.push_back(pet);
+                                // Group members can be on a different map, which is updated by another thread.
+                                // Never touch their pet store from here (Unit::GetPet reads the other map's object store).
+                                if (Target->IsInWorld() && Target->GetMap() == caster->GetMap())
+                                {
+                                    Pet* pet = Target->GetPet();
+                                    if (pet && pet->IsAlive() && caster->IsWithinDistInMap(pet, m_radius))
+                                        targets.push_back(pet);
+                                }
                             }
                         }
                     }
